@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #111c34;
+      --card: #18243f;
+      --card-2: #1e2d4d;
+      --text: #e8eefc;
+      --muted: #a9b7d6;
+      --accent: #6ee7b7;
+      --accent-2: #38bdf8;
+      --danger: #f87171;
+      --success: #4ade80;
+      --border: #2a3a5f;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(110, 231, 183, 0.14), transparent 55%),
+        linear-gradient(180deg, #0b1222 0%, var(--bg) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(110, 231, 183, 0.12);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)), var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      backdrop-filter: blur(6px);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Start screen */
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .start-copy h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+    }
+
+    .start-copy p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .features {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .features li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: #d7e4fb;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 7px;
+      flex: 0 0 auto;
+      box-shadow: 0 0 0 4px rgba(110, 231, 183, 0.12);
+    }
+
+    .start-panel {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .meta-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #34d399 100%);
+      color: #06281a;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Quiz screen */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .score-pill {
+      background: rgba(56, 189, 248, 0.1);
+      color: #9edfff;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .question-meta {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      margin: 0 0 22px;
+      font-size: clamp(20px, 3vw, 28px);
+      line-height: 1.45;
+      color: #f3f7ff;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      padding: 16px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.55;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-family: inherit;
+    }
+
+    .option:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: #3b82a8;
+      transform: translateY(-1px);
+    }
+
+    .option:disabled { cursor: default; }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .option.correct {
+      background: rgba(74, 222, 128, 0.12);
+      border-color: rgba(74, 222, 128, 0.7);
+    }
+    .option.correct .option-letter {
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
+    .option.wrong {
+      background: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.7);
+    }
+    .option.wrong .option-letter {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .option.dim { opacity: 0.65; }
+
+    .feedback {
+      min-height: 54px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct {
+      display: block;
+      background: rgba(74, 222, 128, 0.08);
+      border-color: rgba(74, 222, 128, 0.25);
+      color: #c9f7d8;
+    }
+    .feedback.wrong {
+      display: block;
+      background: rgba(248, 113, 113, 0.08);
+      border-color: rgba(248, 113, 113, 0.25);
+      color: #ffd7d7;
+    }
+    .feedback.neutral {
+      display: block;
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.2);
+      color: #d7effa;
+    }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--accent-2), #60a5fa);
+      color: #062033;
+      min-width: 150px;
+      margin-left: auto;
+    }
+
+    /* Result screen */
+    .result-wrap {
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+
+    .result-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      background: rgba(110, 231, 183, 0.12);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+    }
+
+    .result-wrap h2 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .result-score {
+      font-size: 20px;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .result-message {
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 620px;
+      margin: 0 auto 24px;
+      font-size: 15px;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 0 auto 26px;
+      max-width: 640px;
+      text-align: left;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .stat-value.good { color: var(--success); }
+    .stat-value.bad { color: #fca5a5; }
+    .stat-value.neutral { color: #93c5fd; }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-actions .btn { min-width: 170px; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      color: #7f8fb3;
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .card { padding: 20px; }
+      .start-grid { grid-template-columns: 1fr; }
+      .result-stats { grid-template-columns: 1fr; }
+      .quiz-actions { align-items: stretch; }
+      .btn-next { width: 100%; margin-left: 0; }
+      .hint { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="badge">Agentic AI</div>
+      <h1>Agentic AI Quiz</h1>
+      <p class="subtitle">Test your understanding of AI agents, tools, planning, memory, and autonomous workflows.</p>
+    </header>
+
+    <main class="card">
+      <!-- Start Screen -->
+      <section id="start-screen" class="screen active">
+        <div class="start-grid">
+          <div class="start-copy">
+            <h2>Ready to test your knowledge?</h2>
+            <p>
+              Agentic AI goes beyond simple chat. It involves systems that can reason, use tools,
+              plan steps, remember context, and take actions toward a goal. This quiz covers the
+              core concepts you should know.
+            </p>
+            <ul class="features">
+              <li><span class="dot"></span><span>10 multiple-choice questions on core Agentic AI concepts</span></li>
+              <li><span class="dot"></span><span>Instant feedback with explanations after each answer</span></li>
+              <li><span class="dot"></span><span>Score tracking and a final performance summary</span></li>
+            </ul>
+          </div>
+          <div class="start-panel">
+            <div class="meta">
+              <div class="meta-item">
+                <span class="meta-label">Questions</span>
+                <span class="meta-value" id="meta-count">10</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Topic</span>
+                <span class="meta-value">Agentic AI</span>
+              </div>
+            </div>
+            <button id="start-btn" class="btn btn-primary">Start Quiz</button>
+            <p class="hint" style="margin:0; text-align:center;">Choose the best answer for each question.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz Screen -->
+      <section id="quiz-screen" class="screen" aria-live="polite">
+        <div class="quiz-top">
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span id="progress-text">Question 1 of 10</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="score-pill">Score: <span id="score-text">0</span></div>
+        </div>
+
+        <div class="question-meta" id="question-meta">Question 1</div>
+        <h2 class="question-text" id="question-text"></h2>
+
+        <div class="options" id="options"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <div class="quiz-actions">
+          <p class="hint" id="hint-text">Select an answer to continue.</p>
+          <button id="next-btn" class="btn btn-next" disabled>Next Question</button>
+        </div>
+      </section>
+
+      <!-- Result Screen -->
+      <section id="result-screen" class="screen">
+        <div class="result-wrap">
+          <div class="result-icon" id="result-icon">🎯</div>
+          <h2>Quiz Complete!</h2>
+          <p class="result-score" id="result-score">You scored 0 / 10</p>
+          <p class="result-message" id="result-message"></p>
+
+          <div class="result-stats">
+            <div class="stat">
+              <span class="stat-label">Correct</span>
+              <span class="stat-value good" id="stat-correct">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Incorrect</span>
+              <span class="stat-value bad" id="stat-wrong">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Accuracy</span>
+              <span class="stat-value neutral" id="stat-accuracy">0%</span>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="restart-btn" class="btn btn-primary" style="width:auto;">Try Again</button>
+            <button id="review-btn" class="btn btn-secondary">Review from Start</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">Built for learning the fundamentals of Agentic AI.</p>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What best describes an AI agent?",
+        options: [
+          "A system that only generates text responses to prompts",
+          "A system that can perceive context, reason, and take actions to achieve a goal",
+          "A database that stores machine learning models",
+          "A user interface for chatting with an LLM"
+        ],
+        answer: 1,
+        explanation: "An AI agent is goal-directed: it can understand context, decide what to do, and take actions (often using tools) to accomplish an objective."
+      },
+      {
+        question: "What is the main purpose of tool use (function calling) in an agentic system?",
+        options: [
+          "To make the model's responses longer",
+          "To let the agent interact with external systems like APIs, files, or databases",
+          "To replace the need for a language model",
+          "To train the model during the conversation"
+        ],
+        answer: 1,
+        explanation: "Tools give an agent capabilities beyond text generation, such as searching the web, reading files, querying databases, or running code."
+      },
+      {
+        question: "In the context of AI agents, what does ReAct stand for?",
+        options: [
+          "Retrieve and Act",
+          "Reasoning and Acting",
+          "Respond and Activate",
+          "Review and Action Tracking"
+        ],
+        answer: 1,
+        explanation: "ReAct is a pattern where the agent alternates between reasoning about the situation and taking actions, using observations to guide the next step."
+      },
+      {
+        question: "Why is memory important for an agentic AI system?",
+        options: [
+          "It allows the agent to retain relevant information across steps or sessions",
+          "It increases the screen resolution of the app",
+          "It removes the need for planning",
+          "It guarantees the agent will never make mistakes"
+        ],
+        answer: 0,
+        explanation: "Memory helps an agent keep track of prior context, user preferences, and intermediate results so it can make better decisions over time."
+      },
+      {
+        question: "Which capability most clearly distinguishes an agentic AI from a basic chatbot?",
+        options: [
+          "The ability to display emojis",
+          "The ability to autonomously plan and execute multi-step tasks",
+          "The ability to respond in multiple languages",
+          "The ability to format text in markdown"
+        ],
+        answer: 1,
+        explanation: "A basic chatbot mainly responds to messages, while an agent can plan, decide, use tools, and carry out multi-step actions toward a goal."
+      },
+      {
+        question: "What is planning in an agentic AI workflow?",
+        options: [
+          "Storing files in a cloud folder",
+          "Breaking a goal into steps and deciding the order of actions to take",
+          "Choosing a color theme for the interface",
+          "Compressing the model to run faster"
+        ],
+        answer: 1,
+        explanation: "Planning helps an agent decompose a complex goal into manageable steps and choose which actions or tools to use next."
+      },
+      {
+        question: "What is a multi-agent system?",
+        options: [
+          "A single model running on multiple GPUs",
+          "A system where multiple specialized agents collaborate or coordinate to solve tasks",
+          "A chatbot with multiple chat windows",
+          "An agent that can only use one tool"
+        ],
+        answer: 1,
+        explanation: "In a multi-agent system, different agents may have different roles (e.g., researcher, coder, reviewer) and work together to complete a task."
+      },
+      {
+        question: "Which example best represents an agent using a tool?",
+        options: [
+          "An AI summarizing a paragraph it was given in the prompt",
+          "An AI calling a calendar API to schedule a meeting",
+          "An AI apologizing for an error",
+          "An AI translating a sentence using its built-in language knowledge"
+        ],
+        answer: 1,
+        explanation: "Calling a calendar API is an external action performed through a tool, which is a key behavior of agentic systems."
+      },
+      {
+        question: "Why are guardrails important in agentic AI systems?",
+        options: [
+          "They make the agent completely autonomous with no limits",
+          "They help ensure the agent acts safely, within permissions, and according to rules",
+          "They prevent the agent from using any tools",
+          "They are only used to improve visual design"
+        ],
+        answer: 1,
+        explanation: "Because agents can take actions, guardrails (permissions, validation, policies, human approval) are essential to reduce risk and prevent harmful or unintended behavior."
+      },
+      {
+        question: "Which scenario is the best fit for an agentic AI solution?",
+        options: [
+          "Displaying a static FAQ page",
+          "Automatically researching a topic, gathering sources, and drafting a report with minimal supervision",
+          "Changing the font size on a website",
+          "Saving a single note without any processing"
+        ],
+        answer: 1,
+        explanation: "Agentic AI shines in multi-step, goal-oriented tasks that require decisions, tool use, and coordination over several actions."
+      }
+    ];
+
+    // State
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+
+    const startBtn = document.getElementById('start-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const reviewBtn = document.getElementById('review-btn');
+
+    const progressText = document.getElementById('progress-text');
+    const progressPercent = document.getElementById('progress-percent');
+    const progressFill = document.getElementById('progress-fill');
+    const scoreText = document.getElementById('score-text');
+    const questionMeta = document.getElementById('question-meta');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+    const hintText = document.getElementById('hint-text');
+
+    const resultScore = document.getElementById('result-score');
+    const resultMessage = document.getElementById('result-message');
+    const resultIcon = document.getElementById('result-icon');
+    const statCorrect = document.getElementById('stat-correct');
+    const statWrong = document.getElementById('stat-wrong');
+    const statAccuracy = document.getElementById('stat-accuracy');
+    const metaCount = document.getElementById('meta-count');
+
+    metaCount.textContent = questions.length;
+
+    function showScreen(screen) {
+      [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function startQuiz() {
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      scoreText.textContent = score;
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      const total = questions.length;
+      const number = currentIndex + 1;
+
+      questionMeta.textContent = `Question ${number}`;
+      questionText.textContent = q.question;
+      progressText.textContent = `Question ${number} of ${total}`;
+
+      const pct = Math.round((currentIndex / total) * 100);
+      progressPercent.textContent = pct + '%';
+      progressFill.style.width = pct + '%';
+
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.type = 'button';
+        btn.innerHTML = `
+          <span class="option-letter">${letters[index]}</span>
+          <span class="option-text">${escapeHtml(option)}</span>
+        `;
+        btn.addEventListener('click', () => selectAnswer(index));
+        optionsContainer.appendChild(btn);
+      });
+
+      feedbackEl.className = 'feedback';
+      feedbackEl.textContent = '';
+      hintText.textContent = 'Select an answer to continue.';
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === total - 1 ? 'See Results' : 'Next Question';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const optionButtons = optionsContainer.querySelectorAll('.option');
+      const isCorrect = selectedIndex === q.answer;
+
+      optionButtons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === q.answer) {
+          btn.classList.add('correct');
+        } else if (index === selectedIndex) {
+          btn.classList.add('wrong');
+        } else {
+          btn.classList.add('dim');
+        }
+      });
+
+      if (isCorrect) {
+        score++;
+        scoreText.textContent = score;
+        feedbackEl.className = 'feedback correct show';
+        feedbackEl.innerHTML = '<strong>Correct!</strong> ' + escapeHtml(q.explanation);
+        hintText.textContent = 'Nice work. Move to the next question.';
+      } else {
+        feedbackEl.className = 'feedback wrong show';
+        feedbackEl.innerHTML = '<strong>Not quite.</strong> ' + escapeHtml(q.explanation);
+        hintText.textContent = 'Review the explanation, then continue.';
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const total = questions.length;
+      const wrong = total - score;
+      const accuracy = Math.round((score / total) * 100);
+
+      // Update progress to complete
+      progressPercent.textContent = '100%';
+      progressFill.style.width = '100%';
+
+      resultScore.textContent = `You scored ${score} / ${total}`;
+      statCorrect.textContent = score;
+      statWrong.textContent = wrong;
+      statAccuracy.textContent = accuracy + '%';
+
+      let message = '';
+      let icon = '🎯';
+
+      if (accuracy === 100) {
+        icon = '🏆';
+        message = "Perfect score! You have a strong grasp of Agentic AI fundamentals, from tool use and planning to memory and guardrails.";
+      } else if (accuracy >= 80) {
+        icon = '🌟';
+        message = "Great job! You understand most core Agentic AI concepts. Review the few you missed to solidify your knowledge.";
+      } else if (accuracy >= 60) {
+        icon = '👍';
+        message = "Good effort! You have a solid foundation, but revisiting concepts like planning, memory, and agent workflows will help.";
+      } else if (accuracy >= 40) {
+        icon = '📚';
+        message = "You're getting there. Spend some time reviewing what makes an AI system 'agentic' — especially tools, autonomy, and multi-step planning.";
+      } else {
+        icon = '🚀';
+        message = "A good starting point! Revisit the basics of Agentic AI: agents take actions toward goals using reasoning, tools, memory, and planning.";
+      }
+
+      resultIcon.textContent = icon;
+      resultMessage.textContent = message;
+
+      showScreen(resultScreen);
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startQuiz);
+    nextBtn.addEventListener('click', nextQuestion);
+    restartBtn.addEventListener('click', startQuiz);
+    reviewBtn.addEventListener('click', () => {
+      showScreen(startScreen);
+    });
+
+    // Keyboard support: Enter to proceed when possible
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (startScreen.classList.contains('active')) {
+        startQuiz();
+      } else if (quizScreen.classList.contains('active') && !nextBtn.disabled) {
+        nextQuestion();
+      } else if (resultScreen.classList.contains('active')) {
+        startQuiz();
+      }
+    });
+  </script>
+</body>
+</html>
